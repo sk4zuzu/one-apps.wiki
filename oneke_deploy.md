@@ -98,6 +98,9 @@ Private Network    │         │              │           │             �
            "ONEAPP_K8S_CONTROL_PLANE_EP": "",
            "ONEAPP_K8S_EXTRA_SANS": "localhost,127.0.0.1,k8s.yourdomain.it",
 
+           "ONEAPP_K8S_CLUSTER_CIDR": "",
+           "ONEAPP_K8S_SERVICE_CIDR": "",
+
            "ONEAPP_RKE2_CLOUD_CONTROLLER_ENABLED": "YES",
 
            "ONEAPP_K8S_HTTP_PROXY": "",
@@ -209,7 +212,7 @@ In case we want to deploy the OneKE cluster behind an egress traffic HTTP/S prox
 
 * `ONEAPP_K8S_HTTP_PROXY`: Proxy address to use when initiating cluster HTTP connection(s).
 * `ONEAPP_K8S_HTTP_PROXY`: Proxy address to use when initiating cluster HTTPS connection(s).
-* `ONEAPP_K8S_NO_PROXY`: Network address(es), network address range(s) and domains to exclude from using the proxy when initiating cluster connection(s). If not specified, the following addresses are set: `localhost,127.0.0.1/32,$ONEAPP_RKE2_SUPERVISOR_EP,$ONEAPP_K8S_CONTROL_PLANE_EP`
+* `ONEAPP_K8S_NO_PROXY`: Network address(es), network address range(s) and domains to exclude from using the proxy when initiating cluster connection(s). If not specified, the following addresses are set: `localhost,127.0.0.0/8` and the `ONEAPP_RKE2_SUPERVISOR_EP` and `ONEAPP_K8S_CONTROL_PLANE_EP` values. If your workloads also need to access clusterIP Services from your cluster, remember to include the Service Cluster IP CIDR block. By default, in RKE, the Service Cluster IP CIDR is `10.43.0.0/16`, although it could have been changed if you set a custom service CIDR using the `ONEAPP_K8S_SERVICE_CIDR` parameter.
 
 More information in the [rke2 documentation](https://docs.rke2.io/advanced#configuring-an-http-proxy).
 
@@ -331,10 +334,12 @@ The above command adds the template contents for the VMs in the OneKE service. T
     "ONEAPP_RKE2_SUPERVISOR_EP": "O|text|RKE2 Supervisor endpoint||ep0.eth0.vr:9345",
     "ONEAPP_K8S_CONTROL_PLANE_EP": "O|text|Control Plane endpoint||ep0.eth0.vr:6443",
     "ONEAPP_K8S_EXTRA_SANS": "O|text|ApiServer extra certificate SANs||localhost,127.0.0.1,ep0.eth0.vr,${vnf.TEMPLATE.CONTEXT.ETH0_IP}",
+    "ONEAPP_K8S_CLUSTER_CIDR": "O|text|Cluster subnet CIDR||10.42.0.0/16",
+    "ONEAPP_K8S_SERVICE_CIDR": "O|text|Service subnet CIDR||10.43.0.0/16",
     "ONEAPP_RKE2_CLOUD_CONTROLLER_ENABLED": "O|boolean|Enables default RKE2 cloud controller||YES",
     "ONEAPP_K8S_HTTP_PROXY": "O|text|Defines HTTP Proxy for cluster traffic (default none)||",
     "ONEAPP_K8S_HTTPS_PROXY": "O|text|Defines HTTPS Proxy for cluster traffic (default none)||",
-    "ONEAPP_K8S_NO_PROXY": "O|text|Defines non-proxied exceptions for cluster traffic (only effective if jhttp proxy is enabled)||localhost,127.0.0.1/32,$ONEAPP_RKE2_SUPERVISOR_EP,$ONEAPP_K8S_CONTROL_PLANE_EP",
+    "ONEAPP_K8S_NO_PROXY": "O|text|Defines non-proxied exceptions for cluster traffic (only effective if http proxy is enabled)||",
     "ONEAPP_K8S_MULTUS_ENABLED": "O|boolean|Enable Multus||NO",
     "ONEAPP_K8S_MULTUS_CONFIG": "O|text64|Multus custom config (default none)||",
     "ONEAPP_K8S_CNI_PLUGIN": "O|list|CNI plugin supported by RKE2|canal,calico,cilium|cilium",
@@ -541,6 +546,9 @@ resource "opennebula_service" "oneke" {
       ONEAPP_K8S_CONTROL_PLANE_EP = "ep0.eth0.vr:6443"
       ONEAPP_K8S_EXTRA_SANS       = "localhost,127.0.0.1,ep0.eth0.vr,$${vnf.TEMPLATE.CONTEXT.ETH0_IP}"
 
+      ONEAPP_K8S_CLUSTER_CIDR     = ""
+      ONEAPP_K8S_SERVICE_CIDR     = ""
+
       ONEAPP_RKE2_CLOUD_CONTROLLER_ENABLED = "YES"
 
       ONEAPP_K8S_HTTP_PROXY  = ""
@@ -605,10 +613,12 @@ When instantiating OneKE's OneFlow Service Template, you can further customize t
 | `ONEAPP_RKE2_SUPERVISOR_EP`       | `ep0.eth0.vr:9345`                | master        | RKE2 Supervisor endpoint                         | `192.168.1.101:9345`   |
 | `ONEAPP_K8S_CONTROL_PLANE_EP`     | `ep0.eth0.vr:6443`                | !vnf          | Control Plane endpoint                           | `192.168.1.105:6443`   |
 | `ONEAPP_K8S_EXTRA_SANS`           | `localhost`,<br/>`127.0.0.1`,<br/>`ep0.eth0.vr`,<br/>`${vnf.TEMPLATE.CONTEXT.ETH0_IP}` | master        | ApiServer extra certificate SANs                 | `localhost,127.0.0.1,cluster.local`   |
+| `ONEAPP_K8S_CLUSTER_CIDR`         | `10.42.0.0/16`                    | !vnf          | Cluster subnet CIDR                              | `10.51.0.0/16`         |
+| `ONEAPP_K8S_SERVICE_CIDR`         | `10.43.0.0/16`                    | !vnf          | Service subnet CIDR                              | `10.61.0.0/16`         |
 | `ONEAPP_RKE2_CLOUD_CONTROLLER_ENABLED`| `YES`                         | !vnf          | Enables default RKE2 cloud controller (`YES`,`NO`) | |
 | `ONEAPP_K8S_HTTP_PROXY`           |                                   | !vnf          | Defines HTTP Proxy for cluster traffic           | `http://your-proxy.example.com:8888` |
 | `ONEAPP_K8S_HTTPS_PROXY`          |                                   | !vnf          | Defines HTTPS Proxy for cluster traffic          | `https://your-proxy.example.com:4443` |
-| `ONEAPP_K8S_NO_PROXY`             | `localhost`,<br/>`127.0.0.1/32`,<br/>`$ONEAPP_RKE2_SUPERVISOR_EP`,<br/>`$ONEAPP_K8S_CONTROL_PLANE_EP` | !vnf | Defines non-proxied exceptions for cluster traffic (only effective if HTTP proxy is enabled) | `localhost,127.0.0.0/8,10.0.0.0/8,cluster.local` |
+| `ONEAPP_K8S_NO_PROXY`             | `localhost`,<br/>`127.0.0.0/8`,<br/> the RKE2 Supervisor endpoint and<br/> the Control Plane endpoint| !vnf | Defines non-proxied exceptions for cluster traffic (only effective if HTTP proxy is enabled).<br/> Remember to add the [cluster IP services CIDR block](https://docs.rke2.io/reference/server_config#networking) in case of accesing them from your workloads. | `localhost,127.0.0.0/8,10.0.0.0/8,cluster.local,10.43.0.0/16` |
 | `ONEAPP_K8S_MULTUS_ENABLED`       | `NO`                              | all           | Enable Multus (`YES`,`NO`)                                   | |
 | `ONEAPP_K8S_MULTUS_CONFIG`        |                                   | master        | Multus custom config (YAML Manifest encoded in base64) | [manifest](https://github.com/OpenNebula/one-apps/blob/1d70e8ca2a06131d0031fb06563cb18583903cb4/appliances/OneKE/multus.rb#L16-L26) (should be encoded in base64) |
 | `ONEAPP_K8S_CNI_PLUGIN`           | `cilium`                          | all           | CNI plugin (`canal`, `calico` or `cilium`)             | |
@@ -616,7 +626,7 @@ When instantiating OneKE's OneFlow Service Template, you can further customize t
 | `ONEAPP_K8S_CILIUM_BGP_ENABLED`   | `NO`                              | master        | Enable BGP control plane for Cilium (`YES`,`NO`). It could conflict with other Service LB Controllers | |
 | `ONEAPP_K8S_CILIUM_RANGE`         |                                   | master        | Cilium LB IP/CIDR. Only effective if `ONEAPP_K8S_CILIUM_BGP_ENABLED` is set to `YES` or undefined | `192.168.200.0/24` |
 | `ONEAPP_K8S_METALLB_ENABLED`      | `NO`                              | master,worker | Enable MetalLB (`YES`,`NO`)                      | |
-| `ONEAPP_K8S_METALLB_CLASS`        | `metallb`                         | master        | MetalLB Load Balancer Class name                 | `my-metallb-service` |
+| `ONEAPP_K8S_METALLB_CLASS`        | `metallb`                  | master        | MetalLB Load Balancer Class name                 | `my-metallb-service` |
 | `ONEAPP_K8S_METALLB_RANGE`        |                                   | master        | MetalLB IP range                                 | `192.168.150.50-192.168.150.80` |
 | `ONEAPP_K8S_METALLB_CONFIG`       |                                   | master        | MetalLB custom config (YAML Manifest encoded in base64) | [manifest](https://github.com/OpenNebula/one-apps/blob/1d70e8ca2a06131d0031fb06563cb18583903cb4/appliances/OneKE/metallb.rb#L22-L37) (should be encoded in base64)|
 | `ONEAPP_K8S_LONGHORN_ENABLED`     | `NO`                              | all           | Enable Longhorn (`YES`,`NO`)                     | |

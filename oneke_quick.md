@@ -97,6 +97,9 @@ Private Network              │                   │
            "ONEAPP_K8S_CONTROL_PLANE_EP": "ep0.eth0.vr:6443",
            "ONEAPP_K8S_EXTRA_SANS": "localhost,127.0.0.1,ep0.eth0.vr,${vnf.TEMPLATE.CONTEXT.ETH0_IP},k8s.yourdomain.it",
 
+           "ONEAPP_K8S_CLUSTER_CIDR": "",
+           "ONEAPP_K8S_SERVICE_CIDR": "",
+
            "ONEAPP_RKE2_CLOUD_CONTROLLER_ENABLED": "YES",
 
            "ONEAPP_K8S_HTTP_PROXY": "",
