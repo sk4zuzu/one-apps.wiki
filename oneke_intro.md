@@ -36,7 +36,7 @@ Details for each release are available on the [releases page](https://github.com
 
 | | [OneKE 1.27](https://marketplace.opennebula.io/appliance/7c82d610-73f1-47d1-a85a-d799e00c631e) | [OneKE 1.29](https://marketplace.opennebula.io/appliance/591dd3f1-220f-46a5-83f4-31031c753b8a) | [OneKE 1.31](https://marketplace.opennebula.io/appliance/e73d2dda-1816-4f47-981f-72f1255f94ac)
 |-----------------------------------------|---------------------|---------------------|---------------------|
-| [Virtual Router](vr_intro)              | 6.8.1-1.20240131    | 6.10.0-1-20240515   | 6.10.0-2-20241203   |
+| [Virtual Router](vr_intro)              | 6.8.1-1.20240131    | 6.10.0-1-20240515   | 6.10.0-3-20250218   |
 | [RKE2](https://docs.rke2.io/)           | 1.27.2+rke2r1       | 1.29.4+rke2r1       | v1.31.3+rke2r1      |
 | [Helm](https://github.com/helm/helm)    | 3.11.3              | 3.14.4              | 3.16.3              |
 | [Longhorn](https://longhorn.io/)        | 1.4.1               | 1.6.1               | 1.7.2               |
